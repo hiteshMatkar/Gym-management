@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Bill Lookup</title>
+  <link rel="stylesheet" href="Gym_management.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Find Your Gym Bill</h2>
+    <form id="bill-lookup-form">
+      <input id="memberId" type="text" placeholder="Enter Member ID or Email" required />
+      <button type="submit">Search</button>
+     
+    </form>
+    <p id="msg"></p>
+  </div>
+
+  <script type="module">
+    document.getElementById("bill-lookup-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const input = document.getElementById("memberId").value.trim();
+
+      if (!input) {
+        document.getElementById("msg").textContent = "Please enter a valid Member ID or Email.";
+        return;
+      }
+
+      // Redirect to results page with query parameter
+      window.location.href = `member-bill-result.html?memberId=${encodeURIComponent(input)}`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Diet Plan</title>
+  <link rel="stylesheet" href="Gym_management.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>🍽️ Add Diet Plan</h2>
+    <form id="add-diet-form">
+      <select id="type" required>
+        <option value="">Select Plan Type</option>
+        <option value="Bulking">Bulking</option>
+        <option value="Cutting">Cutting</option>
+        <option value="Weight Loss">Weight Loss</option>
+        <option value="General">General</option>
+      </select>
+      <textarea id="plan" placeholder="Diet Plan Description" rows="6" required></textarea>
+      <button type="submit">Add Diet Plan</button>
+    </form>
+
+    <p id="log-msg"></p>
+    <a href="Admin Dashboard.html"><button style="margin-top: 10px;">🏠 back</button></a>
+  </div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { collection, addDoc, Timestamp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+
+    const form = document.getElementById("add-diet-form");
+    const msg = document.getElementById("log-msg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const type = document.getElementById("type").value;
+      const plan = document.getElementById("plan").value.trim();
+
+      if (!type || !plan) {
+        msg.textContent = "⚠️ Please fill out all fields.";
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "diets"), {
+          type,
+          plan,
+          createdAt: Timestamp.now()
+        });
+
+        msg.textContent = "✅ Diet plan added successfully!";
+        form.reset();
+      } catch (error) {
+        console.error("Error adding diet plan:", error);
+        msg.textContent = "❌ Failed to add diet plan.";
+      }
+    });
+  </script>
+</body>
+</html>

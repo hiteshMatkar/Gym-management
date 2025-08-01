@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supplement Store</title>
+  <link rel="stylesheet" href="Gym_management.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>🛒 Supplement Store</h2>
+    <div id="supplement-list"></div>
+    <a href="Homepage.html"><button style="margin-top: 15px;">🏠 Go Home</button></a>
+  </div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import {
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+
+    const list = document.getElementById("supplement-list");
+
+    async function loadSupplements() {
+      try {
+        const snapshot = await getDocs(collection(db, "supplements"));
+
+        if (snapshot.empty) {
+          list.innerHTML = "<p>⚠️ No supplements found.</p>";
+          return;
+        }
+
+        snapshot.forEach(doc => {
+          const data = doc.data();
+
+          const card = document.createElement("div");
+          card.className = "supplement-card";
+
+          card.innerHTML = `
+            <h3>${data.name}</h3>
+            <p><strong>₹${data.price}</strong></p>
+            <p>${data.description}</p>
+          `;
+
+          list.appendChild(card);
+        });
+      } catch (err) {
+        console.error("Error loading supplements:", err);
+        list.innerHTML = "<p>❌ Failed to load supplements.</p>";
+      }
+    }
+
+    loadSupplements();
+  </script>
+
+  <style>
+    .supplement-card {
+      background: #fdfdfd;
+      padding: 15px;
+      margin-bottom: 12px;
+      border-left: 6px solid #007bff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.07);
+    }
+
+    .supplement-card h3 {
+      margin-bottom: 5px;
+      color: #007bff;
+    }
+
+    .supplement-card p {
+      margin: 4px 0;
+    }
+  </style>
+</body>
+</html>

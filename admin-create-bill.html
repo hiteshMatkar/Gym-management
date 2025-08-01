@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Bill</title>
+  <link rel="stylesheet" href="Gym_management.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>Create Bill</h2>
+    <form id="create-bill-form">
+      <input id="memberId" type="text" placeholder="Member ID (e.g. M001)" required />
+      <input id="amount" type="number" placeholder="Amount (₹)" required />
+      <button type="submit">Create</button>
+    </form>
+
+    <p id="log-msg"></p>
+    <a href="Admin Dashboard.html"><button style="margin-top: 10px;">Back</button></a>
+  </div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { collection, addDoc, Timestamp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+
+    const form = document.getElementById("create-bill-form");
+    const logMsg = document.getElementById("log-msg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const memberId = document.getElementById("memberId").value.trim();
+      const amount = document.getElementById("amount").value.trim();
+
+      if (!memberId || !amount) {
+        logMsg.textContent = "⚠️ Please enter both Member ID and Amount.";
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "bills"), {
+          memberId,
+          amount: parseFloat(amount),
+          date: Timestamp.now()
+        });
+
+        logMsg.textContent = "✅ Bill created successfully.";
+        form.reset();
+      } catch (error) {
+        console.error("❌ Error creating bill:", error);
+        logMsg.textContent = "❌ Failed to create bill. Try again.";
+      }
+    });
+  </script>
+</body>
+</html>

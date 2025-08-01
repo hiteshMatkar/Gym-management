@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bill Result</title>
+  <link rel="stylesheet" href="Gym_management.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>Billing Information</h2>
+
+    <p id="member-details">Loading member info...</p>
+    <ul id="bills"></ul>
+    <p id="msg">Loading bills...</p>
+
+    <button onclick="window.print()">🖨️ Print Bills</button>
+    <a href="Homepage.html"><button>🏠 Go Back Home</button></a>
+  </div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import {
+      collection,
+      query,
+      where,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const memberId = urlParams.get("memberId"); // e.g. "45"
+
+      const memberDetails = document.getElementById("member-details");
+      const billsList = document.getElementById("bills");
+      const msg = document.getElementById("msg");
+
+      if (!memberId) {
+        msg.textContent = "❌ No Member ID provided.";
+        memberDetails.textContent = "";
+        return;
+      }
+
+      msg.textContent = `Looking up member ID: ${memberId}`;
+
+      try {
+        // Step 1: Get member info
+        const memberQuery = query(collection(db, "members"), where("memberId", "==", memberId));
+        const memberSnap = await getDocs(memberQuery);
+
+        if (!memberSnap.empty) {
+          const member = memberSnap.docs[0].data();
+          memberDetails.textContent = `👤 Name: ${member.name} | 📧 Email: ${member.email}`;
+        } else {
+          memberDetails.textContent = "❌ Member not found.";
+        }
+
+        // Step 2: Get bills
+        const billQuery = query(collection(db, "bills"), where("memberId", "==", memberId));
+        const billSnap = await getDocs(billQuery);
+
+        billsList.innerHTML = "";
+
+        if (billSnap.empty) {
+          msg.textContent = "❌ No bills found for this member.";
+        } else {
+          msg.textContent = `✅ Found ${billSnap.size} bill(s):`;
+          billSnap.forEach(doc => {
+            const data = doc.data();
+            const date = data.date.toDate();
+            const item = document.createElement("li");
+            item.textContent = `₹${data.amount} - ${date.toLocaleDateString()} at ${date.toLocaleTimeString()}`;
+            billsList.appendChild(item);
+          });
+        }
+
+      } catch (err) {
+        console.error("❌ Error:", err);
+        msg.textContent = "❌ Something went wrong. See console.";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diet Plans</title>
+  <link rel="stylesheet" href="Gym_management.css" />
+  <style>
+    .diet-section {
+      margin-bottom: 30px;
+    }
+
+    .diet-section h3 {
+      background-color: #007bff;
+      color: white;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .diet-card {
+      background: #fdfdfd;
+      padding: 15px;
+      margin-bottom: 12px;
+      border-left: 6px solid #28a745;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.07);
+    }
+
+    .diet-card p {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🍽️ Diet Plans</h2>
+    <div id="diet-sections"></div>
+    <a href="Homepage.html"><button style="margin-top: 15px;">🏠 Go Home</button></a>
+  </div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+
+    const container = document.getElementById("diet-sections");
+
+    async function loadDiets() {
+      try {
+        const q = query(collection(db, "diets"), orderBy("createdAt", "desc"));
+        const snapshot = await getDocs(q);
+
+        if (snapshot.empty) {
+          container.innerHTML = "<p>⚠️ No diet plans found.</p>";
+          return;
+        }
+
+        const dietMap = {};
+
+        // Group diets by type
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          const type = data.type || "General";
+
+          if (!dietMap[type]) {
+            dietMap[type] = [];
+          }
+          dietMap[type].push(data.plan);
+        });
+
+        // Display grouped diets
+        Object.keys(dietMap).forEach(type => {
+          const section = document.createElement("div");
+          section.className = "diet-section";
+
+          const title = document.createElement("h3");
+          title.textContent = type;
+          section.appendChild(title);
+
+          dietMap[type].forEach(plan => {
+            const card = document.createElement("div");
+            card.className = "diet-card";
+            card.innerHTML = `<p>${plan}</p>`;
+            section.appendChild(card);
+          });
+
+          container.appendChild(section);
+        });
+
+      } catch (err) {
+        console.error("Error loading diets:", err);
+        container.innerHTML = "<p>❌ Failed to load diet plans.</p>";
+      }
+    }
+
+    loadDiets();
+  </script>
+</body>
+</html>
